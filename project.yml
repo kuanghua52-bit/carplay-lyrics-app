@@ -2,7 +2,7 @@ name: CarPlayLyrics
 options:
   bundleIdPrefix: com.example
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "18.0"
   createIntermediateGroups: true
 
 # 注意：bundle id 是佔位範例，請改成你自己的（例如 com.你的名字.carplaylyrics）。
@@ -15,7 +15,7 @@ targets:
   CarPlayLyrics:
     type: application
     platform: iOS
-    deploymentTarget: "26.0"
+    deploymentTarget: "18.0"
     sources:
       - path: App
       - path: Shared
@@ -54,7 +54,7 @@ targets:
   LyricsWidgetExtension:
     type: app-extension
     platform: iOS
-    deploymentTarget: "26.0"
+    deploymentTarget: "18.0"
     sources:
       - path: Widget
       - path: Shared
