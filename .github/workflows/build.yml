@@ -9,7 +9,7 @@ jobs:
     # 需要支援 iOS 26 SDK 的 runner / Xcode。
     # macos-26 為 GitHub 提供的 macOS 26 runner；若你的帳號還沒有此標籤，
     # 改成 macos-latest 並確認其 Xcode 版本支援 iOS 26 SDK。
-    runs-on: macos-26
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
