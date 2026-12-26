@@ -1,0 +1,92 @@
+name: CarPlayLyrics
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+# 注意：bundle id 是佔位範例，請改成你自己的（例如 com.你的名字.carplaylyrics）。
+# App Group id 也要跟著改，格式 group.<bundle id>，並同步修改
+# App/SharedStore.swift 與 Widget/LyricsWidget.swift 裡的 appGroupID 字串。
+# 若免費簽名因 App Group 失敗，照 README「簽名失敗」一節移除 entitlements 即可，
+# Live Activity 不受影響（只有小工具讀不到共享資料）。
+
+targets:
+  CarPlayLyrics:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: App
+      - path: Shared
+    dependencies:
+      - target: LyricsWidgetExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.carplaylyrics
+        PRODUCT_NAME: CarPlayLyrics
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/CarPlayLyrics.entitlements
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 車用歌詞
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.carplaylyrics
+            CFBundleURLSchemes:
+              - carplaylyrics
+    entitlements:
+      path: App/CarPlayLyrics.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.carplaylyrics
+
+  LyricsWidgetExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Widget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.carplaylyrics.widget
+        PRODUCT_NAME: LyricsWidgetExtension
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: Widget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Widget/LyricsWidgetExtension.entitlements
+        SKIP_INSTALL: true
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: 車用歌詞小工具
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/LyricsWidgetExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.carplaylyrics
+
+schemes:
+  CarPlayLyrics:
+    build:
+      targets:
+        CarPlayLyrics: all
+    run:
+      config: Debug
+    archive:
+      config: Release
