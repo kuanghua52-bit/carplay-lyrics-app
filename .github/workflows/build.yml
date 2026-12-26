@@ -1,0 +1,62 @@
+name: Build unsigned IPA
+
+# 手動觸發：在 GitHub repo 的 Actions 頁面點 Run workflow。
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # 需要支援 iOS 26 SDK 的 runner / Xcode。
+    # macos-26 為 GitHub 提供的 macOS 26 runner；若你的帳號還沒有此標籤，
+    # 改成 macos-latest 並確認其 Xcode 版本支援 iOS 26 SDK。
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          ls /Applications | grep -i '^Xcode' || true
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Using $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project CarPlayLyrics.xcodeproj \
+            -scheme CarPlayLyrics \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          echo "App: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload CarPlayLyrics-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry CarPlayLyrics-unsigned.ipa Payload
+          ls -lh CarPlayLyrics-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarPlayLyrics-unsigned-ipa
+          path: CarPlayLyrics-unsigned.ipa
+          if-no-files-found: error
