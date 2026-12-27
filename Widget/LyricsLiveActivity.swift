@@ -19,13 +19,19 @@ struct LyricsLiveActivity: Widget {
                         .lineLimit(1)
                 }
                 Text(context.state.currentLine)
-                    .font(.headline)
-                    .lineLimit(2)
+                    .font(.system(size: 15, weight: .semibold))
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.65)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if !context.state.nextLine.isEmpty {
                     Text(context.state.nextLine)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding()

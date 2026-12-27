@@ -59,13 +59,19 @@ struct LyricsWidgetView: View {
                     .lineLimit(1)
             }
             Text(entry.currentLine)
-                .font(.headline)
+                .font(.system(size: 15, weight: .semibold))
                 .lineLimit(3)
+                .minimumScaleFactor(0.65)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if !entry.nextLine.isEmpty {
                 Text(entry.nextLine)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
