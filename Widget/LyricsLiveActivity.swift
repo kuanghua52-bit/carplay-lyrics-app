@@ -19,7 +19,7 @@ struct LyricsLiveActivity: Widget {
                         .lineLimit(1)
                 }
                 Text(context.state.currentLine)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: context.state.fontSize, weight: .semibold))
                     .lineLimit(3)
                     .minimumScaleFactor(0.65)
                     .fixedSize(horizontal: false, vertical: true)

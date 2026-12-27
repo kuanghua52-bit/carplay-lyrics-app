@@ -59,7 +59,7 @@ struct LyricsWidgetView: View {
                     .lineLimit(1)
             }
             Text(entry.currentLine)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: SharedStore.fontSize, weight: .semibold))
                 .lineLimit(3)
                 .minimumScaleFactor(0.65)
                 .fixedSize(horizontal: false, vertical: true)
