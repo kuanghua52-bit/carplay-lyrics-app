@@ -29,6 +29,11 @@ enum SharedStore {
         defaults.set(Date().timeIntervalSince1970, forKey: "updatedAt")
     }
 
+    static var fontSize: Double {
+        get { let v = defaults?.double(forKey: "fontSize") ?? 0; return v > 0 ? v : 17 }
+        set { defaults?.set(newValue, forKey: "fontSize") }
+    }
+
     static func load() -> Snapshot? {
         guard let defaults,
               let title = defaults.string(forKey: "trackTitle"),

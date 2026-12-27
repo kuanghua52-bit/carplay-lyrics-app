@@ -9,6 +9,7 @@ struct LyricsActivityAttributes: ActivityAttributes {
         var currentLine: String
         var nextLine: String
         var isPlaying: Bool
+        var fontSize: Double = 17
     }
 
     /// 建立時固定、不隨更新改變的識別字串。
