@@ -68,22 +68,17 @@ struct ContentView: View {
     private var controlSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("控制").font(.headline)
-            HStack {
-                Button(monitor.isMonitoring ? "停止監測" : "開始監測") {
-                    if monitor.isMonitoring { monitor.stop() } else { monitor.start() }
+            Button(monitor.isMonitoring ? "停止歌詞" : "開始歌詞") {
+                if monitor.isMonitoring {
+                    monitor.stopLiveActivity()
+                    monitor.stop()
+                } else {
+                    monitor.start()
+                    monitor.startLiveActivity()
                 }
-                .buttonStyle(.borderedProminent)
-
-                Button(liveActivity.isActive ? "停止即時動態" : "開始即時動態") {
-                    if liveActivity.isActive {
-                        monitor.stopLiveActivity()
-                    } else {
-                        if !monitor.isMonitoring { monitor.start() }
-                        monitor.startLiveActivity()
-                    }
-                }
-                .buttonStyle(.bordered)
             }
+            .buttonStyle(.borderedProminent)
+            .frame(maxWidth: .infinity)
             if !liveActivity.statusMessage.isEmpty {
                 Text(liveActivity.statusMessage)
                     .font(.caption).foregroundStyle(.secondary)
