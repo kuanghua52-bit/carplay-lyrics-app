@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import WidgetKit
 
@@ -21,6 +22,33 @@ final class PlaybackMonitor: ObservableObject {
     private var lyricsFetchTask: Task<Void, Never>?
     private var lastLineIndex = Int.min
     private var lastWidgetReload = Date.distantPast
+    private var silentPlayer: AVAudioPlayer?
+
+    /// 背景保活：播放無聲音訊，避免 App 被系統暫停導致歌詞卡住。
+    private func startKeepAlive() {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        // 產生 1 秒靜音 WAV 循環播放
+        var data = Data()
+        let sampleRate = 8000
+        let bytes = sampleRate * 2
+        func append32(_ v: UInt32) { var x = v.littleEndian; data.append(Data(bytes: &x, count: 4)) }
+        func append16(_ v: UInt16) { var x = v.littleEndian; data.append(Data(bytes: &x, count: 2)) }
+        data.append("RIFF".data(using: .ascii)!); append32(UInt32(36 + bytes))
+        data.append("WAVEfmt ".data(using: .ascii)!); append32(16); append16(1); append16(1)
+        append32(UInt32(sampleRate)); append32(UInt32(sampleRate * 2)); append16(2); append16(16)
+        data.append("data".data(using: .ascii)!); append32(UInt32(bytes))
+        data.append(Data(count: bytes))
+        silentPlayer = try? AVAudioPlayer(data: data)
+        silentPlayer?.numberOfLoops = -1
+        silentPlayer?.volume = 0
+        silentPlayer?.play()
+    }
+
+    private func stopKeepAlive() {
+        silentPlayer?.stop()
+        silentPlayer = nil
+    }
 
     init(auth: SpotifyAuth, liveActivity: LiveActivityManager) {
         self.auth = auth
@@ -30,17 +58,18 @@ final class PlaybackMonitor: ObservableObject {
     func start() {
         guard !isMonitoring else { return }
         isMonitoring = true
-        statusMessage = "監測中：每 4 秒向 Spotify 確認播放狀態。"
+        startKeepAlive()
+        statusMessage = "監測中：每 2 秒向 Spotify 確認播放狀態。"
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.pollOnce()
-                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
         tickTask = Task { [weak self] in
             while !Task.isCancelled {
                 self?.tick()
-                try? await Task.sleep(nanoseconds: 250_000_000)
+                try? await Task.sleep(nanoseconds: 100_000_000)
             }
         }
     }
@@ -52,6 +81,7 @@ final class PlaybackMonitor: ObservableObject {
         pollTask = nil
         tickTask = nil
         isMonitoring = false
+        stopKeepAlive()
         statusMessage = "已停止監測。"
     }
 
@@ -158,7 +188,8 @@ final class PlaybackMonitor: ObservableObject {
             artistName: nowPlaying?.artist ?? "",
             currentLine: currentLine.isEmpty ? "等待歌詞…" : currentLine,
             nextLine: nextLine,
-            isPlaying: nowPlaying?.isPlaying ?? false
+            isPlaying: nowPlaying?.isPlaying ?? false,
+            fontSize: SharedStore.fontSize
         )
     }
 
@@ -175,7 +206,7 @@ final class PlaybackMonitor: ObservableObject {
             nextLine: nextLine
         )
         // 小工具重新整理有系統額度，節流到最快 30 秒一次；即時顯示以 Live Activity 為主。
-        if Date().timeIntervalSince(lastWidgetReload) > 30 {
+        if Date().timeIntervalSince(lastWidgetReload) > 10 {
             lastWidgetReload = Date()
             WidgetCenter.shared.reloadAllTimelines()
         }
