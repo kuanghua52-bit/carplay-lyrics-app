@@ -92,16 +92,16 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("歌詞字體大小").font(.headline)
             Picker("字體大小", selection: $fontSize) {
-                Text("小").tag(15.0)
-                Text("中").tag(17.0)
-                Text("大").tag(20.0)
-                Text("特大").tag(23.0)
+                Text("小").tag(20.0)
+                Text("中").tag(24.0)
+                Text("大").tag(28.0)
+                Text("特大").tag(34.0)
             }
             .pickerStyle(.segmented)
             .onChange(of: fontSize) { _, v in SharedStore.fontSize = v }
             Text("預覽：You'll be the prince and I'll be the princess")
                 .font(.system(size: fontSize, weight: .semibold))
-            Text("調整後下一句歌詞生效；CarPlay 小工具可能要等下次更新。")
+            Text("調整後下一句歌詞生效，CarPlay 車機歌詞會跟著變大；若沒變，先按「停止歌詞」再重新「開始歌詞」。")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
