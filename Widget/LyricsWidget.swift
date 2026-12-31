@@ -48,34 +48,53 @@ struct LyricsProvider: TimelineProvider {
 }
 
 struct LyricsWidgetView: View {
+    @Environment(\.widgetFamily) private var widgetFamily
     var entry: LyricsEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                Image(systemName: "music.note")
+        // systemSmall 也是 CarPlay 小工具版面：只留小標題＋置中大字歌詞。
+        if widgetFamily == .systemSmall {
+            VStack(spacing: 2) {
                 Text(entry.trackTitle)
                     .font(.caption2).bold()
-                    .lineLimit(1)
-            }
-            Text(entry.currentLine)
-                .font(.system(size: SharedStore.fontSize, weight: .semibold))
-                .lineLimit(3)
-                .minimumScaleFactor(0.65)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if !entry.nextLine.isEmpty {
-                Text(entry.nextLine)
-                    .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+                Text(entry.currentLine)
+                    .font(.system(size: SharedStore.fontSize, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(4)
+                    .minimumScaleFactor(0.45)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .containerBackground(Color(.secondarySystemBackground), for: .widget)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    Image(systemName: "music.note")
+                    Text(entry.trackTitle)
+                        .font(.caption2).bold()
+                        .lineLimit(1)
+                }
+                Text(entry.currentLine)
+                    .font(.system(size: SharedStore.fontSize, weight: .semibold))
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.5)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if !entry.nextLine.isEmpty {
+                    Text(entry.nextLine)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .containerBackground(Color(.secondarySystemBackground), for: .widget)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .containerBackground(Color(.secondarySystemBackground), for: .widget)
     }
 }
 
